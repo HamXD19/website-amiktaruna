@@ -12,11 +12,43 @@ use Illuminate\Http\Request;
 class ActivityLogController extends Controller
 {
     /**
+     * Base query excluding hidden/internal developer accounts from activity logs.
+     */
+    private function baseVisibleQuery()
+    {
+        $excludedEmails = ActivityLogger::excludedEmails();
+        $excludedUserIds = [];
+
+        if (!empty($excludedEmails)) {
+            $placeholders = implode(',', array_fill(0, count($excludedEmails), '?'));
+            $excludedUserIds = User::whereRaw("LOWER(email) IN ({$placeholders})", $excludedEmails)
+                ->pluck('id')
+                ->all();
+        }
+
+        return ActivityLog::query()
+            ->when(!empty($excludedUserIds), function ($q) use ($excludedUserIds) {
+                $q->where(function ($sub) use ($excludedUserIds) {
+                    $sub->whereNull('user_id')
+                        ->orWhereNotIn('user_id', $excludedUserIds);
+                });
+            })
+            ->where(function ($q) use ($excludedEmails) {
+                $q->whereNull('description');
+                $q->orWhere(function ($sub) use ($excludedEmails) {
+                    foreach ($excludedEmails as $email) {
+                        $sub->where('description', 'not like', "%{$email}%");
+                    }
+                });
+            });
+    }
+
+    /**
      * Display a listing of activity logs.
      */
     public function index(Request $request)
     {
-        $query = ActivityLog::query();
+        $query = $this->baseVisibleQuery();
 
         // Keyword search
         if ($request->filled('search')) {
@@ -63,14 +95,18 @@ class ActivityLogController extends Controller
         // Statistics
         $today = Carbon::today();
         $stats = [
-            'total' => ActivityLog::count(),
-            'today_count' => ActivityLog::whereDate('created_at', $today)->count(),
-            'mutations_count' => ActivityLog::whereIn('action', ['CREATE', 'UPDATE', 'DELETE'])->count(),
-            'security_count' => ActivityLog::where('action', 'SECURITY')->count(),
+            'total' => $this->baseVisibleQuery()->count(),
+            'today_count' => $this->baseVisibleQuery()->whereDate('created_at', $today)->count(),
+            'mutations_count' => $this->baseVisibleQuery()->whereIn('action', ['CREATE', 'UPDATE', 'DELETE'])->count(),
+            'security_count' => $this->baseVisibleQuery()->where('action', 'SECURITY')->count(),
         ];
 
-        $modules = ActivityLog::select('module')->distinct()->whereNotNull('module')->pluck('module');
-        $users = User::select('id', 'name', 'role')->get();
+        $modules = $this->baseVisibleQuery()->select('module')->distinct()->whereNotNull('module')->pluck('module');
+        $excludedEmails = ActivityLogger::excludedEmails();
+        $placeholders = implode(',', array_fill(0, count($excludedEmails), '?'));
+        $users = User::select('id', 'name', 'role')
+            ->when(!empty($excludedEmails), fn ($q) => $q->whereRaw("LOWER(email) NOT IN ({$placeholders})", $excludedEmails))
+            ->get();
 
         return view('admin.activity_logs.index', compact('logs', 'stats', 'modules', 'users'));
     }
