@@ -271,6 +271,7 @@ const navGroups = computed(() => navConfig.value.groups);
                   :rel="item.target === '_blank' ? 'noopener noreferrer' : undefined"
                   class="block px-3.5 py-2.5 rounded-lg transition-colors group"
                   :class="isItemActive(item) ? 'bg-emerald-500/15 text-emerald-300 font-semibold' : 'text-slate-200 hover:text-emerald-300 hover:bg-emerald-500/10'"
+                  @click="closeDropdowns"
                 >
                   <div class="flex items-center justify-between">
                     <p class="text-sm font-semibold transition-colors d-flex items-center gap-1.5" :class="isItemActive(item) ? 'text-emerald-300' : 'text-slate-200 group-hover:text-emerald-300'">

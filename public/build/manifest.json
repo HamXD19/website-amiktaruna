@@ -1,13 +1,13 @@
 {
-  "_CtaSection-BuD_cRp0.js": {
-    "file": "assets/CtaSection-BuD_cRp0.js",
+  "_CtaSection-DE6wylyv.js": {
+    "file": "assets/CtaSection-DE6wylyv.js",
     "name": "CtaSection",
     "imports": [
-      "_vue.esm-bundler-ayri1lCT.js"
+      "_vue.esm-bundler-CKjvmZ35.js"
     ]
   },
-  "_vue.esm-bundler-ayri1lCT.js": {
-    "file": "assets/vue.esm-bundler-ayri1lCT.js",
+  "_vue.esm-bundler-CKjvmZ35.js": {
+    "file": "assets/vue.esm-bundler-CKjvmZ35.js",
     "name": "vue.esm-bundler"
   },
   "node_modules/alpinejs/dist/module.esm.js": {
@@ -17,7 +17,7 @@
     "isDynamicEntry": true
   },
   "resources/css/app.css": {
-    "file": "assets/app-DngNDJfK.css",
+    "file": "assets/app-B7i-lhLm.css",
     "name": "app",
     "names": [
       "app.css"
@@ -26,12 +26,12 @@
     "isEntry": true
   },
   "resources/js/app.js": {
-    "file": "assets/app-HQ8Q1lRG.js",
+    "file": "assets/app-BAQmqS3u.js",
     "name": "app",
     "src": "resources/js/app.js",
     "isEntry": true,
     "imports": [
-      "_vue.esm-bundler-ayri1lCT.js"
+      "_vue.esm-bundler-CKjvmZ35.js"
     ],
     "dynamicImports": [
       "resources/js/pages/HomePage.vue",
@@ -46,67 +46,67 @@
     ]
   },
   "resources/js/components/layout/AppFooter.vue": {
-    "file": "assets/AppFooter-Bs8H-eSn.js",
+    "file": "assets/AppFooter-BthlbrFM.js",
     "name": "AppFooter",
     "src": "resources/js/components/layout/AppFooter.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_vue.esm-bundler-ayri1lCT.js"
+      "_vue.esm-bundler-CKjvmZ35.js"
     ]
   },
   "resources/js/components/layout/AppNavbar.vue": {
-    "file": "assets/AppNavbar-SHh_O0cv.js",
+    "file": "assets/AppNavbar-D2tUl330.js",
     "name": "AppNavbar",
     "src": "resources/js/components/layout/AppNavbar.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_vue.esm-bundler-ayri1lCT.js"
+      "_vue.esm-bundler-CKjvmZ35.js"
     ]
   },
   "resources/js/pages/AkademikPage.vue": {
-    "file": "assets/AkademikPage-BIOmmu5G.js",
+    "file": "assets/AkademikPage-BJBrS-pI.js",
     "name": "AkademikPage",
     "src": "resources/js/pages/AkademikPage.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_vue.esm-bundler-ayri1lCT.js",
-      "_CtaSection-BuD_cRp0.js",
+      "_vue.esm-bundler-CKjvmZ35.js",
+      "_CtaSection-DE6wylyv.js",
       "resources/js/components/layout/AppFooter.vue",
       "resources/js/components/layout/AppNavbar.vue"
     ]
   },
   "resources/js/pages/AlumniPage.vue": {
-    "file": "assets/AlumniPage-C2q6Tj62.js",
+    "file": "assets/AlumniPage-DAIzgxJS.js",
     "name": "AlumniPage",
     "src": "resources/js/pages/AlumniPage.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_vue.esm-bundler-ayri1lCT.js",
-      "_CtaSection-BuD_cRp0.js",
+      "_vue.esm-bundler-CKjvmZ35.js",
+      "_CtaSection-DE6wylyv.js",
       "resources/js/components/layout/AppFooter.vue",
       "resources/js/components/layout/AppNavbar.vue"
     ]
   },
   "resources/js/pages/BeritaDetailPage.vue": {
-    "file": "assets/BeritaDetailPage-D2fHdMsw.js",
+    "file": "assets/BeritaDetailPage-DRIHJKNp.js",
     "name": "BeritaDetailPage",
     "src": "resources/js/pages/BeritaDetailPage.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_vue.esm-bundler-ayri1lCT.js",
-      "_CtaSection-BuD_cRp0.js",
+      "_vue.esm-bundler-CKjvmZ35.js",
+      "_CtaSection-DE6wylyv.js",
       "resources/js/components/layout/AppFooter.vue",
       "resources/js/components/layout/AppNavbar.vue"
     ]
   },
   "resources/js/pages/HomePage.vue": {
-    "file": "assets/HomePage-DN3hWTo9.js",
+    "file": "assets/HomePage-By8R00zb.js",
     "name": "HomePage",
     "src": "resources/js/pages/HomePage.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_vue.esm-bundler-ayri1lCT.js",
-      "_CtaSection-BuD_cRp0.js",
+      "_vue.esm-bundler-CKjvmZ35.js",
+      "_CtaSection-DE6wylyv.js",
       "resources/js/components/layout/AppFooter.vue",
       "resources/js/components/layout/AppNavbar.vue"
     ],
@@ -115,25 +115,25 @@
     ]
   },
   "resources/js/pages/ProgramStudiDetailPage.vue": {
-    "file": "assets/ProgramStudiDetailPage-C3Qb0s46.js",
+    "file": "assets/ProgramStudiDetailPage-WLkpbxml.js",
     "name": "ProgramStudiDetailPage",
     "src": "resources/js/pages/ProgramStudiDetailPage.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_vue.esm-bundler-ayri1lCT.js",
-      "_CtaSection-BuD_cRp0.js",
+      "_vue.esm-bundler-CKjvmZ35.js",
+      "_CtaSection-DE6wylyv.js",
       "resources/js/components/layout/AppFooter.vue",
       "resources/js/components/layout/AppNavbar.vue"
     ]
   },
   "resources/js/pages/TentangPage.vue": {
-    "file": "assets/TentangPage-XcwWbKUk.js",
+    "file": "assets/TentangPage-oK76S8LY.js",
     "name": "TentangPage",
     "src": "resources/js/pages/TentangPage.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_vue.esm-bundler-ayri1lCT.js",
-      "_CtaSection-BuD_cRp0.js",
+      "_vue.esm-bundler-CKjvmZ35.js",
+      "_CtaSection-DE6wylyv.js",
       "resources/js/components/layout/AppFooter.vue",
       "resources/js/components/layout/AppNavbar.vue"
     ]

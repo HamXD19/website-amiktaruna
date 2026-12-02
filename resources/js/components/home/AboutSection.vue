@@ -41,7 +41,7 @@ const misiItems = computed(() => {
   const lines = props.visimisi.misi
     .split(/\r\n|\n|\r/)
     .map(line => line.trim())
-    .filter(line => line.length > 5)
+    .filter(line => line.length > 0)
     .map(line => line.replace(/^\d+[\.\)]\s*/, '')); // remove leading "1. " or "1) "
 
   return lines.length > 0 ? lines : [props.visimisi.misi];

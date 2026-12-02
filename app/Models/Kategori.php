@@ -98,6 +98,7 @@ class Kategori extends Model
             5 => 'Level 5 - Kepala Bagian (Kabag)',
             6 => 'Level 6 - Staf & Tenaga Kependidikan',
             7 => 'Level 7 - Dosen Pengajar Lainnya',
+            8 => 'Level 8 - Keamanan / Security (Satpam)',
         ];
     }
 
@@ -188,6 +189,24 @@ class Kategori extends Model
                 foreach ($defaults as $d) {
                     self::create($d);
                 }
+            }
+
+            // Pastikan level khusus Keamanan / Security (Satpam) terpisah dari Dosen
+            if (
+                !self::where('modul', 'organigram')->where('level_organigram', 8)->exists()
+                && !self::where('slug', 'level-8-keamanan-security')->exists()
+            ) {
+                self::create([
+                    'nama' => 'Level 8 - Keamanan / Security (Satpam)',
+                    'slug' => 'level-8-keamanan-security',
+                    'modul' => 'organigram',
+                    'level_organigram' => 8,
+                    'warna' => 'secondary',
+                    'ikon' => '🛡️',
+                    'keterangan' => 'Petugas Keamanan & Ketertiban Lingkungan Kampus',
+                    'urutan' => 8,
+                    'is_active' => true,
+                ]);
             }
         } catch (\Throwable $e) {
             // ignore if DB is migrating

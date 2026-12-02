@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\VisiMisi;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 
 class VisiMisiController extends Controller
 {
@@ -15,14 +16,20 @@ class VisiMisiController extends Controller
 
     public function store(Request $request)
     {
-        VisiMisi::updateOrCreate(
-            ['id' => 1],
-            [
-                'visi' => $request->visi,
-                'misi' => $request->misi,
-                'deskripsi' => $request->deskripsi
-            ]
-        );
+        $payload = [
+            'visi' => $request->visi,
+            'misi' => $request->misi,
+            'deskripsi' => $request->deskripsi,
+        ];
+
+        $visimisi = VisiMisi::first();
+        if ($visimisi) {
+            $visimisi->update($payload);
+        } else {
+            VisiMisi::create($payload);
+        }
+
+        Cache::forget('site_visimisi');
 
         return back()->with('success', 'Berhasil disimpan');
     }
@@ -35,24 +42,28 @@ class VisiMisiController extends Controller
 
     public function update(Request $request)
     {
-        VisiMisi::updateOrCreate(
-            ['id' => 1],
-            [
-                'visi' => $request->visi,
-                'misi' => $request->misi,
-                'deskripsi' => $request->deskripsi
-            ]
-        );
+        $payload = [
+            'visi' => $request->visi,
+            'misi' => $request->misi,
+            'deskripsi' => $request->deskripsi,
+        ];
+
+        $visimisi = VisiMisi::first();
+        if ($visimisi) {
+            $visimisi->update($payload);
+        } else {
+            VisiMisi::create($payload);
+        }
+
+        Cache::forget('site_visimisi');
 
         return redirect('/admin/visimisi/edit')->with('success', 'Berhasil diupdate');
     }
 
     public function destroy()
     {
-        $data = VisiMisi::first();
-        if ($data) {
-            $data->delete();
-        }
+        VisiMisi::query()->delete();
+        Cache::forget('site_visimisi');
 
         return redirect()->route('admin.visimisi')->with('success', 'Data Visi, Misi & Deskripsi Kampus berhasil dihapus / dikosongkan.');
     }

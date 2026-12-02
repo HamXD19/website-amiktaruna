@@ -21,9 +21,7 @@ class Setting extends Model
 
     public static function cached(): ?self
     {
-        return Cache::remember('site_setting', 3600, function () {
-            return static::first();
-        });
+        return static::first();
     }
 
     protected $fillable = [

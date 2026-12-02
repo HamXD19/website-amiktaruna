@@ -37,8 +37,12 @@
 
             <div class="col-lg-8">
 
+                @php
+                    $jabatanLower = strtolower($dosen->jabatan ?? '');
+                    $isSecurityRole = str_contains($jabatanLower, 'satpam') || str_contains($jabatanLower, 'security') || str_contains($jabatanLower, 'keamanan');
+                @endphp
                 <span class="badge bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-3 py-1.5 rounded-pill mb-2">
-                    Tenaga Pendidik &amp; Sivitas
+                    {{ $isSecurityRole ? 'Keamanan & Sivitas Kampus' : 'Tenaga Pendidik & Sivitas' }}
                 </span>
 
                 <h1 class="fw-bold text-white mb-2">

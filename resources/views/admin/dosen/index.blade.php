@@ -181,6 +181,7 @@
                                     <option value="5">Level 5 - Kepala Bagian (Kabag)</option>
                                     <option value="6">Level 6 - Staf & Tenaga Kependidikan</option>
                                     <option value="7" selected>Level 7 - Dosen Pengajar Lainnya</option>
+                                    <option value="8">Level 8 - Keamanan / Security (Satpam)</option>
                                 @endif
                             </select>
                             <small class="text-muted d-block mt-1">Menentukan posisi bagan struktur di halaman Tentang Kampus.</small>
@@ -402,6 +403,21 @@ document.addEventListener('DOMContentLoaded', function() {
                 addCustomJabatan('jabatanSelectIndex', 'newJabatanInputIndex');
             }
         });
+    }
+
+    const jabatanSelect = document.getElementById('jabatanSelectIndex');
+    const levelSelect = document.querySelector('select[name="level_organigram"]');
+    if (jabatanSelect && levelSelect) {
+        const syncSecurityLevel = () => {
+            const selected = Array.from(jabatanSelect.selectedOptions).map(o => o.value.toLowerCase());
+            const hasSecurity = selected.some(v => v.includes('satpam') || v.includes('security') || v.includes('keamanan'));
+            const hasDosen = selected.some(v => v.includes('dosen'));
+            if (hasSecurity && !hasDosen) {
+                const secOpt = Array.from(levelSelect.options).find(o => o.value === '8' || o.text.toLowerCase().includes('security') || o.text.toLowerCase().includes('satpam'));
+                if (secOpt) levelSelect.value = secOpt.value;
+            }
+        };
+        jabatanSelect.addEventListener('change', syncSecurityLevel);
     }
 });
 </script>

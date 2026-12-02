@@ -369,7 +369,7 @@
                                 <option value="5">Level 5 - Kepala Bagian (Kabag)</option>
                                 <option value="6">Level 6 - Staf & Tenaga Kependidikan</option>
                                 <option value="7">Level 7 - Dosen Pengajar Lainnya</option>
-                                <option value="8">Level 8 - Laboran / Teknisi / Asisten</option>
+                                <option value="8">Level 8 - Keamanan / Security (Satpam)</option>
                                 <option value="9">Level 9 - Tingkat Khusus 9</option>
                                 <option value="10">Level 10 - Tingkat Khusus 10</option>
                             </select>
@@ -805,7 +805,7 @@
                                 <option value="5" {{ $kat->level_organigram == 5 ? 'selected' : '' }}>Level 5 - Kepala Bagian (Kabag)</option>
                                 <option value="6" {{ $kat->level_organigram == 6 ? 'selected' : '' }}>Level 6 - Staf & Tenaga Kependidikan</option>
                                 <option value="7" {{ $kat->level_organigram == 7 ? 'selected' : '' }}>Level 7 - Dosen Pengajar Lainnya</option>
-                                <option value="8" {{ $kat->level_organigram == 8 ? 'selected' : '' }}>Level 8 - Laboran / Teknisi / Asisten</option>
+                                <option value="8" {{ $kat->level_organigram == 8 ? 'selected' : '' }}>Level 8 - Keamanan / Security (Satpam)</option>
                                 <option value="9" {{ $kat->level_organigram == 9 ? 'selected' : '' }}>Level 9 - Tingkat Khusus 9</option>
                                 <option value="10" {{ $kat->level_organigram == 10 ? 'selected' : '' }}>Level 10 - Tingkat Khusus 10</option>
                             </select>

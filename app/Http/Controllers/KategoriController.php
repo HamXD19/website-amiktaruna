@@ -11,6 +11,7 @@ use App\Models\PPMDokumen;
 use App\Models\LPPMDokumen;
 use App\Models\DokumenKampus;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 
 class KategoriController extends Controller
@@ -299,6 +300,7 @@ class KategoriController extends Controller
             ['nama' => 'Staf Alumni & Pusat Karir', 'slug' => 'staf-alumni', 'modul' => 'jabatan', 'level_organigram' => 6, 'warna' => 'secondary', 'ikon' => '👤', 'keterangan' => 'Staf CDC & Alumni', 'urutan' => 18, 'is_active' => true],
             ['nama' => 'Staf Perpustakaan & Kearsipan', 'slug' => 'staf-perpustakaan', 'modul' => 'jabatan', 'level_organigram' => 6, 'warna' => 'secondary', 'ikon' => '👤', 'keterangan' => 'Staf Perpustakaan Kampus', 'urutan' => 19, 'is_active' => true],
             ['nama' => 'Dosen', 'slug' => 'dosen', 'modul' => 'jabatan', 'level_organigram' => 7, 'warna' => 'secondary', 'ikon' => '👨‍🏫', 'keterangan' => 'Dosen / Tenaga Pendidik', 'urutan' => 20, 'is_active' => true],
+            ['nama' => 'Satpam / Security', 'slug' => 'satpam-security', 'modul' => 'jabatan', 'level_organigram' => 8, 'warna' => 'secondary', 'ikon' => '🛡️', 'keterangan' => 'Petugas Keamanan Kampus (Terpisah dari Dosen)', 'urutan' => 21, 'is_active' => true],
         ];
 
         foreach ($jabatanDefaults as $jd) {
@@ -326,6 +328,9 @@ class KategoriController extends Controller
             'kepala bagian' => 5,
             'staff' => 6,
             'staf' => 6,
+            'satpam' => 8,
+            'security' => 8,
+            'keamanan' => 8,
             'dosen' => 7,
         ];
 
@@ -443,6 +448,8 @@ class KategoriController extends Controller
             'is_active' => $request->has('is_active') ? (bool) $request->is_active : true,
         ]);
 
+        Cache::forget('tentang_organigram_levels');
+
         return redirect()->route('admin.kategori.index', ['modul' => $request->modul])
             ->with('success', "Kategori / Tingkat '{$request->nama}' berhasil ditambahkan.");
     }
@@ -451,11 +458,19 @@ class KategoriController extends Controller
     {
         $request->validate([
             'nama' => 'required|string|max:100',
-            'level_organigram' => 'nullable|integer|min:1|max:7',
+            'level_organigram' => 'nullable|integer|min:1|max:99',
         ]);
 
         $nama = trim($request->nama);
         $slug = Str::slug($nama);
+        $lower = strtolower($nama);
+
+        $defaultLevel = 6;
+        if (str_contains($lower, 'satpam') || str_contains($lower, 'security') || str_contains($lower, 'keamanan')) {
+            $defaultLevel = 8;
+        } elseif (str_contains($lower, 'dosen')) {
+            $defaultLevel = 7;
+        }
 
         $kategori = Kategori::where('nama', $nama)
             ->where('modul', 'jabatan')
@@ -467,7 +482,7 @@ class KategoriController extends Controller
                 'nama' => $nama,
                 'slug' => $slug ?: 'jabatan-' . time(),
                 'modul' => 'jabatan',
-                'level_organigram' => $request->filled('level_organigram') ? (int) $request->level_organigram : 6,
+                'level_organigram' => $request->filled('level_organigram') ? (int) $request->level_organigram : $defaultLevel,
                 'warna' => 'primary',
                 'ikon' => '👔',
                 'keterangan' => 'Jabatan Dosen & Sivitas Akademika',
@@ -544,6 +559,9 @@ class KategoriController extends Controller
             'is_active' => $request->has('is_active') ? (bool) $request->is_active : false,
         ]);
 
+        Cache::forget('tentang_organigram_levels');
+        Cache::forget('tentang_dosen_list');
+
         return redirect()->route('admin.kategori.index', ['modul' => $request->modul])
             ->with('success', "Kategori / Tingkat '{$kategori->nama}' berhasil diperbarui.");
     }
@@ -576,6 +594,8 @@ class KategoriController extends Controller
         $nama = $kategori->nama;
         $modul = $kategori->modul;
         $kategori->delete();
+
+        Cache::forget('tentang_organigram_levels');
 
         return redirect()->route('admin.kategori.index', ['modul' => $modul])
             ->with('success', "Kategori '{$nama}' berhasil dihapus.");

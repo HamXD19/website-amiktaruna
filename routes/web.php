@@ -48,6 +48,9 @@ Route::get('/alumni', [AlumniSectionController::class, 'alumni'])
 Route::get('/tentang', [TentangController::class, 'index'])
     ->name('tentang');
 
+Route::redirect('/struktur', '/tentang#struktur');
+Route::redirect('/struktur-organisasi', '/tentang#struktur');
+
 Route::get('/mahasiswa', function () {$layanans = Layanan::all(); return view('mahasiswa', compact('layanans'));});
 
 Route::get('/dosen/{id}', [DosenController::class,'show'])

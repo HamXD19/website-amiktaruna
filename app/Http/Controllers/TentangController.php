@@ -14,16 +14,16 @@ class TentangController extends Controller
     {
         /*
         |--------------------------------------------------------------------------
-        | VISI MISI (CACHED)
+        | VISI MISI (CACHED AS PLAIN ARRAY TO AVOID INCOMPLETE CLASS)
         |--------------------------------------------------------------------------
         */
         $visimisi = Cache::remember('site_visimisi', 1800, function () {
-            return VisiMisi::first();
+            return VisiMisi::first()?->toArray();
         });
 
         /*
         |--------------------------------------------------------------------------
-        | DOSEN & PIMPINAN (CACHED)
+        | DOSEN & PIMPINAN (CACHED AS PLAIN ARRAY)
         |--------------------------------------------------------------------------
         */
         $dosen = Cache::remember('tentang_dosen_list', 1800, function () {
@@ -60,25 +60,29 @@ class TentangController extends Controller
 
                 /* DOSEN */
                 WHEN jabatan LIKE '%Dosen%' THEN 20
+
+                /* KEAMANAN / SECURITY */
+                WHEN jabatan LIKE '%Satpam%' OR jabatan LIKE '%Security%' OR jabatan LIKE '%Keamanan%' THEN 21
                 ELSE 999
                 END
-            ")->get();
+            ")->get()->toArray();
         });
 
         /*
         |--------------------------------------------------------------------------
-        | AKREDITASI (CACHED)
+        | AKREDITASI (CACHED AS PLAIN ARRAY)
         |--------------------------------------------------------------------------
         */
         $akreditasi = Cache::remember('tentang_akreditasi_list', 1800, function () {
             return Akreditasi::where('is_active', 1)
                 ->latest('tahun')
-                ->get();
+                ->get()
+                ->toArray();
         });
 
         /*
         |--------------------------------------------------------------------------
-        | ORGANIGRAM LEVELS (CACHED)
+        | ORGANIGRAM LEVELS (CACHED AS PLAIN ARRAY)
         |--------------------------------------------------------------------------
         */
         $organigramLevels = Cache::remember('tentang_organigram_levels', 3600, function () {
@@ -87,7 +91,8 @@ class TentangController extends Controller
                 ->where('is_active', true)
                 ->orderBy('level_organigram')
                 ->orderBy('urutan')
-                ->get();
+                ->get()
+                ->toArray();
         });
 
         /*

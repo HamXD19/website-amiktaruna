@@ -1,5 +1,5 @@
 import './bootstrap';
-import { createApp } from 'vue';
+import { createApp, nextTick } from 'vue';
 
 // 1. Mount full page if #app exists (e.g. on homepage, tentang, alumni, or akademik)
 const appElement = document.getElementById('app');
@@ -31,6 +31,19 @@ if (appElement) {
         loader().then((module) => {
             const app = createApp(module.default, props);
             app.mount('#app');
+
+            // Ensure anchor hash navigation (#struktur, #visi-misi, #akreditasi) scrolls accurately after async Vue mount
+            if (window.location.hash) {
+                nextTick(() => {
+                    requestAnimationFrame(() => {
+                        const targetId = decodeURIComponent(window.location.hash.slice(1));
+                        const targetEl = document.getElementById(targetId);
+                        if (targetEl) {
+                            targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                        }
+                    });
+                });
+            }
         });
     }
 }

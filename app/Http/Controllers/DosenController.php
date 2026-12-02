@@ -8,6 +8,7 @@ use App\Http\Controllers\KategoriController;
 use App\Services\ImageOptimizer;
 use App\Services\ActivityLogger;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 
 class DosenController extends Controller
@@ -43,11 +44,20 @@ class DosenController extends Controller
             if (!empty($jName)) {
                 $exists = Kategori::where('nama', $jName)->where('modul', 'jabatan')->exists();
                 if (!$exists) {
+                    $lower = strtolower($jName);
+                    $levelOrg = 6;
+                    if (str_contains($lower, 'satpam') || str_contains($lower, 'security') || str_contains($lower, 'keamanan')) {
+                        $levelOrg = 8;
+                    } elseif (str_contains($lower, 'dosen')) {
+                        $levelOrg = 7;
+                    }
+
                     $maxUrutan = Kategori::where('modul', 'jabatan')->max('urutan') ?? 20;
                     Kategori::create([
                         'nama' => $jName,
                         'slug' => Str::slug($jName) ?: 'jabatan-' . time(),
                         'modul' => 'jabatan',
+                        'level_organigram' => $levelOrg,
                         'warna' => 'primary',
                         'ikon' => '👔',
                         'keterangan' => 'Jabatan Dosen & Sivitas Akademika',
@@ -57,6 +67,37 @@ class DosenController extends Controller
                 }
             }
         }
+    }
+
+    private function resolveLevelOrganigram(array $jabatanArray, $requestedLevel): int
+    {
+        $joined = strtolower(implode(' | ', $jabatanArray));
+        $isSecurity = str_contains($joined, 'satpam') || str_contains($joined, 'security') || str_contains($joined, 'keamanan');
+        $hasDosenRole = str_contains($joined, 'dosen');
+
+        // Pastikan satpam/security tidak pernah masuk ke level Dosen (7) secara tidak sengaja
+        if ($isSecurity && !$hasDosenRole && (empty($requestedLevel) || (int) $requestedLevel === 7)) {
+            $securityLevel = Kategori::where('modul', 'organigram')
+                ->where('is_active', true)
+                ->where(function ($q) {
+                    $q->where('level_organigram', 8)
+                      ->orWhere('nama', 'like', '%Security%')
+                      ->orWhere('nama', 'like', '%Satpam%')
+                      ->orWhere('nama', 'like', '%Keamanan%');
+                })
+                ->value('level_organigram');
+
+            return (int) ($securityLevel ?: 8);
+        }
+
+        return (int) ($requestedLevel ?? 6);
+    }
+
+    private function clearDosenCaches(): void
+    {
+        Cache::forget('tentang_dosen_list');
+        Cache::forget('site_home_dosen');
+        Cache::forget('tentang_organigram_levels');
     }
 
     private function getOrganigramLevels()
@@ -113,9 +154,11 @@ class DosenController extends Controller
         Dosen::create([
             'nama'             => $request->nama,
             'jabatan'          => implode('|', $request->jabatan),
-            'level_organigram' => $request->level_organigram ?? 6,
+            'level_organigram' => $this->resolveLevelOrganigram($request->jabatan, $request->level_organigram),
             'foto'             => $foto
         ]);
+
+        $this->clearDosenCaches();
 
         ActivityLogger::log('CREATE', 'Dosen', "Menambahkan data dosen baru: {$request->nama}");
 
@@ -160,7 +203,7 @@ class DosenController extends Controller
         $dosen->nama = $request->nama;
         $dosen->jabatan = implode('|', $request->jabatan);
         if ($request->has('level_organigram')) {
-            $dosen->level_organigram = $request->level_organigram;
+            $dosen->level_organigram = $this->resolveLevelOrganigram($request->jabatan, $request->level_organigram);
         }
 
         // =========================
@@ -187,6 +230,7 @@ class DosenController extends Controller
         }
 
         $dosen->save();
+        $this->clearDosenCaches();
 
         ActivityLogger::log('UPDATE', 'Dosen', "Memperbarui data dosen: {$dosen->nama}");
 
@@ -211,6 +255,7 @@ class DosenController extends Controller
         }
 
         $dosen->delete();
+        $this->clearDosenCaches();
 
         ActivityLogger::log('DELETE', 'Dosen', "Menghapus data dosen: {$namaDosen}");
 
@@ -264,6 +309,8 @@ public function profilUpdate(Request $request,$id)
         'linkedin'=>$request->linkedin,
 
     ]);
+
+    $this->clearDosenCaches();
 
     return redirect()
         ->route('admin.profil.dosen')

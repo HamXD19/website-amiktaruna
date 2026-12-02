@@ -12,6 +12,9 @@ const props = defineProps({
   }
 });
 
+const safeDosen = computed(() => (Array.isArray(props.dosen) ? props.dosen : []));
+const safeOrganigramLevels = computed(() => (Array.isArray(props.organigramLevels) ? props.organigramLevels : []));
+
 // View mode: 'organigram' (Struktur Menurun / Hirarki) or 'daftar' (Katalog Dosen)
 const viewMode = ref('organigram');
 const activeTab = ref('all');
@@ -42,10 +45,16 @@ const isKaprodi = (d) => {
          j.includes('Kepala Program Studi');
 };
 
+// Satpam / Security / Keamanan (terpisah dari dosen & staf)
+const isSecurity = (d) => {
+  const j = (d.jabatan || '').toLowerCase();
+  return j.includes('satpam') || j.includes('security') || j.includes('keamanan');
+};
+
 // Staf / Staff / Tendik (termasuk Staf UPT, Staf PPM, Staf Perpustakaan, Staf Layanan, dsb.)
 const isStaf = (d) => {
   const j = d.jabatan || '';
-  if (isDirektur(d) || isWadir(d) || isKaprodi(d)) return false;
+  if (isDirektur(d) || isWadir(d) || isKaprodi(d) || isSecurity(d)) return false;
   const hasStaffKeyword = j.includes('Staf') || j.includes('Staff') || j.includes('Tendik') || j.includes('Tenaga Kependidikan');
   const hasPimpinanKeyword = j.includes('Ketua') || j.includes('Kepala');
   return hasStaffKeyword && !hasPimpinanKeyword;
@@ -54,7 +63,7 @@ const isStaf = (d) => {
 // Kepala / Ketua Lembaga, Pusat Penjaminan Mutu (PPM), LPPM, Perpustakaan, Kerjasama
 const isLembagaOrPusat = (d) => {
   const j = d.jabatan || '';
-  if (isKaprodi(d) || isDirektur(d) || isWadir(d) || isStaf(d)) return false;
+  if (isKaprodi(d) || isDirektur(d) || isWadir(d) || isStaf(d) || isSecurity(d)) return false;
   return j.includes('Ketua Lembaga') ||
          j.includes('Ketua Pusat') ||
          j.includes('Kepala Pusat') ||
@@ -72,21 +81,36 @@ const isLembagaOrPusat = (d) => {
 
 const isKabag = (d) => {
   const j = d.jabatan || '';
-  if (isLembagaOrPusat(d) || isKaprodi(d) || isDirektur(d) || isWadir(d) || isStaf(d)) return false;
+  if (isLembagaOrPusat(d) || isKaprodi(d) || isDirektur(d) || isWadir(d) || isStaf(d) || isSecurity(d)) return false;
   return j.includes('Kepala Bagian') || j.includes('Kabag');
 };
 
+const isSecurityOnly = (d) => {
+  const j = (d.jabatan || '').toLowerCase();
+  if (Number(d.level_organigram) === 8 && !j.includes('dosen')) return true;
+  return isSecurity(d) && !j.includes('dosen');
+};
+
 const isDosenPengajar = (d) => {
+  if (isSecurityOnly(d)) return false;
   return !isDirektur(d) && !isWadir(d) && !isLembagaOrPusat(d) && !isKaprodi(d) && !isKabag(d) && !isStaf(d);
 };
 
 // Organigram Levels (Dynamic from Master Kategori with static fallback)
 const organigramLevels = computed(() => {
-  if (props.organigramLevels && props.organigramLevels.length > 0) {
-    return props.organigramLevels.map(lvl => {
+  if (safeOrganigramLevels.value.length > 0) {
+    const mapped = safeOrganigramLevels.value.map(lvl => {
       const lvlNum = Number(lvl.level_organigram);
       const cleanTitle = (lvl.nama || '').replace(/^Level\s*\d+\s*-\s*/i, '').trim();
-      let items = props.dosen.filter(d => Number(d.level_organigram) === lvlNum);
+      let items = safeDosen.value.filter(d => {
+        if (lvlNum === 7) {
+          return Number(d.level_organigram) === 7 && !isSecurityOnly(d);
+        }
+        if (lvlNum === 8) {
+          return Number(d.level_organigram) === 8 || isSecurityOnly(d);
+        }
+        return Number(d.level_organigram) === lvlNum;
+      });
 
       // Sort items within level if wadir
       if (lvlNum === 2) {
@@ -100,16 +124,34 @@ const organigramLevels = computed(() => {
         badge: `Level ${lvlNum}`,
         items: items
       };
-    }).filter(lvl => lvl.items.length > 0);
+    });
+
+    // Pastikan jika ada data security/satpam namun level 8 belum ada di kategori, tetap tampil terpisah
+    const hasLevel8 = mapped.some(m => m.level === 8);
+    if (!hasLevel8) {
+      const securityItems = safeDosen.value.filter(isSecurityOnly);
+      if (securityItems.length > 0) {
+        mapped.push({
+          level: 8,
+          title: 'Keamanan / Security (Satpam)',
+          subtitle: 'Petugas Keamanan & Ketertiban Lingkungan Kampus',
+          badge: 'Level 8',
+          items: securityItems
+        });
+      }
+    }
+
+    return mapped.filter(lvl => lvl.items.length > 0);
   }
 
-  const direktur = props.dosen.filter(isDirektur);
-  const wadir = props.dosen.filter(isWadir).sort((a, b) => (a.jabatan || '').localeCompare(b.jabatan || ''));
-  const lembagaPusat = props.dosen.filter(isLembagaOrPusat);
-  const kaprodiList = props.dosen.filter(isKaprodi);
-  const kabag = props.dosen.filter(isKabag);
-  const staf = props.dosen.filter(isStaf);
-  const dosenLain = props.dosen.filter(isDosenPengajar);
+  const direktur = safeDosen.value.filter(isDirektur);
+  const wadir = safeDosen.value.filter(isWadir).sort((a, b) => (a.jabatan || '').localeCompare(b.jabatan || ''));
+  const lembagaPusat = safeDosen.value.filter(isLembagaOrPusat);
+  const kaprodiList = safeDosen.value.filter(isKaprodi);
+  const kabag = safeDosen.value.filter(isKabag);
+  const staf = safeDosen.value.filter(isStaf);
+  const dosenLain = safeDosen.value.filter(isDosenPengajar);
+  const security = safeDosen.value.filter(isSecurityOnly);
 
   return [
     {
@@ -160,6 +202,13 @@ const organigramLevels = computed(() => {
       subtitle: 'Tenaga Pendidik Sivitas Akademika AMIK Taruna',
       badge: 'Level 7',
       items: dosenLain
+    },
+    {
+      level: 8,
+      title: 'Keamanan / Security (Satpam)',
+      subtitle: 'Petugas Keamanan & Ketertiban Lingkungan Kampus',
+      badge: 'Level 8',
+      items: security
     }
   ].filter(lvl => lvl.items.length > 0);
 });
@@ -173,25 +222,27 @@ const getInitials = (nama) => {
 
 // Filtered list for "Daftar" view
 const filteredList = computed(() => {
-  if (activeTab.value === 'all') return props.dosen;
-  if (activeTab.value === 'pimpinan') return props.dosen.filter(d => isDirektur(d) || isWadir(d));
-  if (activeTab.value === 'lembaga') return props.dosen.filter(isLembagaOrPusat);
-  if (activeTab.value === 'kaprodi') return props.dosen.filter(isKaprodi);
-  if (activeTab.value === 'kabag') return props.dosen.filter(isKabag);
-  if (activeTab.value === 'dosen') return props.dosen.filter(isDosenPengajar);
-  if (activeTab.value === 'staf') return props.dosen.filter(isStaf);
-  return props.dosen;
+  if (activeTab.value === 'all') return safeDosen.value;
+  if (activeTab.value === 'pimpinan') return safeDosen.value.filter(d => isDirektur(d) || isWadir(d));
+  if (activeTab.value === 'lembaga') return safeDosen.value.filter(isLembagaOrPusat);
+  if (activeTab.value === 'kaprodi') return safeDosen.value.filter(isKaprodi);
+  if (activeTab.value === 'kabag') return safeDosen.value.filter(isKabag);
+  if (activeTab.value === 'dosen') return safeDosen.value.filter(isDosenPengajar);
+  if (activeTab.value === 'staf') return safeDosen.value.filter(isStaf);
+  if (activeTab.value === 'security') return safeDosen.value.filter(isSecurityOnly);
+  return safeDosen.value;
 });
 
 // Count helpers for tabs in catalog view
 const counts = computed(() => ({
-  all: props.dosen.length,
-  pimpinan: props.dosen.filter(d => isDirektur(d) || isWadir(d)).length,
-  lembaga: props.dosen.filter(isLembagaOrPusat).length,
-  kaprodi: props.dosen.filter(isKaprodi).length,
-  kabag: props.dosen.filter(isKabag).length,
-  dosen: props.dosen.filter(isDosenPengajar).length,
-  staf: props.dosen.filter(isStaf).length
+  all: safeDosen.value.length,
+  pimpinan: safeDosen.value.filter(d => isDirektur(d) || isWadir(d)).length,
+  lembaga: safeDosen.value.filter(isLembagaOrPusat).length,
+  kaprodi: safeDosen.value.filter(isKaprodi).length,
+  kabag: safeDosen.value.filter(isKabag).length,
+  dosen: safeDosen.value.filter(isDosenPengajar).length,
+  staf: safeDosen.value.filter(isStaf).length,
+  security: safeDosen.value.filter(isSecurityOnly).length
 }));
 </script>
 
@@ -231,7 +282,7 @@ const counts = computed(() => ({
             :class="viewMode === 'daftar' ? 'bg-emerald-600 text-white shadow-md' : 'text-slate-300 hover:text-white hover:bg-white/5'"
           >
             <i class="fas fa-th-large text-sm"></i>
-            <span>Katalog Sivitas ({{ props.dosen.length }})</span>
+            <span>Katalog Sivitas ({{ safeDosen.length }})</span>
           </button>
         </div>
       </div>
@@ -422,6 +473,14 @@ const counts = computed(() => ({
           >
             Staf Administrasi ({{ counts.staf }})
           </button>
+          <button
+            type="button"
+            @click="activeTab = 'security'"
+            class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all"
+            :class="activeTab === 'security' ? 'bg-emerald-600 text-white shadow-xs' : 'text-slate-300 hover:text-white hover:bg-white/10'"
+          >
+            Keamanan / Security ({{ counts.security }})
+          </button>
         </div>
 
         <!-- Empty State -->
@@ -525,7 +584,7 @@ const counts = computed(() => ({
           <i class="fas fa-check-circle text-emerald-400"></i>
           <span>Seluruh data pengajar dan struktural terdaftar resmi pada sistem kepegawaian institusi AMIK Taruna Probolinggo.</span>
         </div>
-        <span class="font-mono text-emerald-300 font-medium">Total: {{ props.dosen.length }} Sivitas Akademika</span>
+        <span class="font-mono text-emerald-300 font-medium">Total: {{ safeDosen.length }} Sivitas Akademika</span>
       </div>
 
     </div>

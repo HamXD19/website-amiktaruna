@@ -364,13 +364,13 @@ if ($request->hasFile('file_pdf')) {
             ->take(4)
             ->get();
 
-        // Gunakan cache untuk data institusi yang jarang berubah
+        // Gunakan cache array murni agar aman terhadap serializable_classes = false
         $visimisi = Cache::remember('site_visimisi', 1800, function () {
-            return VisiMisi::first();
+            return VisiMisi::first()?->toArray();
         });
 
         $dosen = Cache::remember('site_home_dosen', 1800, function () {
-            return Dosen::orderBy('level_organigram')->orderBy('id')->get();
+            return Dosen::orderBy('level_organigram')->orderBy('id')->get()->toArray();
         });
 
         // Kosongkan koleksi yang tidak dikonsumsi demi menghemat ukuran JSON data-props

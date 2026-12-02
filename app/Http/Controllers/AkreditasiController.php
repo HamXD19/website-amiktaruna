@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Akreditasi;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 
 class AkreditasiController extends Controller
 {
@@ -57,6 +58,7 @@ class AkreditasiController extends Controller
         }
 
         Akreditasi::create($data);
+        Cache::forget('tentang_akreditasi_list');
 
         return back()->with('success', 'Data akreditasi berhasil ditambahkan');
     }
@@ -122,6 +124,7 @@ class AkreditasiController extends Controller
         }
 
         $akreditasi->update($data);
+        Cache::forget('tentang_akreditasi_list');
 
         return redirect('/admin/akreditasi')
             ->with('success', 'Data akreditasi berhasil diupdate');
@@ -142,6 +145,7 @@ class AkreditasiController extends Controller
         }
 
         $akreditasi->delete();
+        Cache::forget('tentang_akreditasi_list');
 
         return back()->with('success', 'Data akreditasi berhasil dihapus');
     }

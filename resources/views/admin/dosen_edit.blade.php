@@ -176,6 +176,7 @@
                             <option value="5" {{ ($dosen->level_organigram ?? 7) == 5 ? 'selected' : '' }}>Level 5 - Kepala Bagian (Kabag)</option>
                             <option value="6" {{ ($dosen->level_organigram ?? 7) == 6 ? 'selected' : '' }}>Level 6 - Staf & Tenaga Kependidikan</option>
                             <option value="7" {{ ($dosen->level_organigram ?? 7) == 7 ? 'selected' : '' }}>Level 7 - Dosen Pengajar Lainnya</option>
+                            <option value="8" {{ ($dosen->level_organigram ?? 7) == 8 ? 'selected' : '' }}>Level 8 - Keamanan / Security (Satpam)</option>
                         @endif
                     </select>
                     <small class="text-muted d-block mt-1">Mengontrol posisi dosen pada bagan struktur hirarkis di halaman Tentang Kampus.</small>
@@ -338,6 +339,20 @@ document.addEventListener('DOMContentLoaded', function() {
             if (e.key === 'Enter') {
                 e.preventDefault();
                 addCustomJabatan('jabatanSelectEdit', 'newJabatanInputEdit');
+            }
+        });
+    }
+
+    const jabatanSelect = document.getElementById('jabatanSelectEdit');
+    const levelSelect = document.querySelector('select[name="level_organigram"]');
+    if (jabatanSelect && levelSelect) {
+        jabatanSelect.addEventListener('change', function() {
+            const selected = Array.from(jabatanSelect.selectedOptions).map(o => o.value.toLowerCase());
+            const hasSecurity = selected.some(v => v.includes('satpam') || v.includes('security') || v.includes('keamanan'));
+            const hasDosen = selected.some(v => v.includes('dosen'));
+            if (hasSecurity && !hasDosen && levelSelect.value === '7') {
+                const secOpt = Array.from(levelSelect.options).find(o => o.value === '8' || o.text.toLowerCase().includes('security') || o.text.toLowerCase().includes('satpam'));
+                if (secOpt) levelSelect.value = secOpt.value;
             }
         });
     }

@@ -28,7 +28,7 @@ const misiItems = computed(() => {
   const lines = props.visimisi.misi
     .split(/\r\n|\n|\r/)
     .map(l => l.trim())
-    .filter(l => l.length > 3)
+    .filter(l => l.length > 0)
     .map(l => l.replace(/^\d+[\.\)]\s*/, '')); // remove leading number prefix like "1. " to renumber cleanly in UI
 
   return lines.length > 0 ? lines : [props.visimisi.misi];
