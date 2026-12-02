@@ -97,6 +97,29 @@
     .modal-backdrop.show {
         z-index: 100040 !important;
     }
+
+    /* Tombol Lihat & Tab Baru: tetap gelap transparan saat hover/klik/focus (tidak berubah putih) */
+    .kampus-btn-view {
+        background: rgba(6, 36, 22, 0.78) !important;
+        color: #f8fafc !important;
+        border: 1px solid rgba(74, 222, 128, 0.45) !important;
+        transition: all 0.2s ease;
+    }
+
+    .kampus-btn-view:hover,
+    .kampus-btn-view:focus,
+    .kampus-btn-view:focus-visible,
+    .kampus-btn-view:active,
+    .kampus-btn-view.active {
+        background: rgba(22, 163, 74, 0.35) !important;
+        color: #ffffff !important;
+        border-color: #4ade80 !important;
+        box-shadow: 0 0 0 3px rgba(74, 222, 128, 0.22) !important;
+    }
+
+    .kampus-btn-view i {
+        color: #4ade80 !important;
+    }
 </style>
 
 <div class="container py-4">
@@ -276,17 +299,23 @@
                                 {{-- Tombol Aksi: Lihat (Modal) & Unduh --}}
                                 <div class="col-12 col-md-auto text-md-end mt-2 mt-md-0">
                                     <div class="d-flex flex-wrap align-items-center gap-2 justify-content-end">
+                                        @php
+                                            $docUrl = '/uploads/dokumen_kampus/' . rawurlencode($doc->file_pdf);
+                                        @endphp
                                         @if($isPdf)
-                                            <button type="button" 
-                                                    class="btn btn-sm btn-outline-light rounded-pill px-3 py-1.5 fw-semibold d-inline-flex align-items-center gap-1.5 shadow-xs text-white" 
-                                                    onclick="openKampusDocModal('{{ asset('uploads/dokumen_kampus/' . $doc->file_pdf) }}', '{{ addslashes($doc->nama_dokumen) }}', '{{ addslashes($katLabel) }}', '{{ $doc->tahun ?? '' }}')"
+                                            <button type="button"
+                                                    class="btn btn-sm kampus-btn-view rounded-pill px-3 py-1.5 fw-semibold d-inline-flex align-items-center gap-1.5 shadow-xs js-kampus-view-btn"
+                                                    data-url="{{ $docUrl }}"
+                                                    data-title="{{ $doc->nama_dokumen }}"
+                                                    data-category="{{ $katLabel }}"
+                                                    data-year="{{ $doc->tahun ?? '' }}"
                                                     title="Lihat dokumen langsung di layar">
-                                                <i class="fas fa-eye text-success"></i>
+                                                <i class="fas fa-eye"></i>
                                                 <span>Lihat</span>
                                             </button>
                                         @endif
-                                        <a href="{{ asset('uploads/dokumen_kampus/' . $doc->file_pdf) }}" 
-                                           download 
+                                        <a href="{{ $docUrl }}"
+                                           download
                                            class="btn btn-sm btn-success rounded-pill px-3.5 py-1.5 fw-bold d-inline-flex align-items-center gap-1.5 shadow-sm"
                                            title="Unduh file ke perangkat">
                                             <i class="fas fa-download"></i>
@@ -348,8 +377,8 @@
                 </div>
 
                 <div class="d-flex align-items-center gap-2 flex-shrink-0">
-                    <a href="#" id="kampusModalOpenNewTab" target="_blank" class="btn btn-sm btn-outline-light rounded-pill px-3 py-1.5 fw-semibold d-none d-sm-inline-flex align-items-center gap-1.5">
-                        <i class="fas fa-external-link-alt text-success"></i>
+                    <a href="#" id="kampusModalOpenNewTab" target="_blank" class="btn btn-sm kampus-btn-view rounded-pill px-3 py-1.5 fw-semibold d-none d-sm-inline-flex align-items-center gap-1.5">
+                        <i class="fas fa-external-link-alt"></i>
                         <span>Tab Baru</span>
                     </a>
                     <a href="#" id="kampusModalDownloadBtn" download class="btn btn-sm btn-success rounded-pill px-3.5 py-1.5 fw-bold d-inline-flex align-items-center gap-1.5 shadow-sm">
@@ -630,6 +659,29 @@
         const modalEl = document.getElementById('kampusDocModal');
         if (modalEl && modalEl.parentElement !== document.body) {
             document.body.appendChild(modalEl);
+        }
+
+        // Bind tombol Lihat via data-attributes (aman untuk karakter khusus)
+        document.querySelectorAll('.js-kampus-view-btn').forEach(btn => {
+            btn.addEventListener('click', function () {
+                openKampusDocModal(
+                    this.getAttribute('data-url'),
+                    this.getAttribute('data-title'),
+                    this.getAttribute('data-category'),
+                    this.getAttribute('data-year')
+                );
+            });
+        });
+
+        // Bersihkan pratinjau saat modal ditutup
+        if (modalEl) {
+            modalEl.addEventListener('hidden.bs.modal', function () {
+                const iframe = document.getElementById('kampusDocIframe');
+                const contView = document.getElementById('kampusPdfContinuousView');
+                if (iframe) iframe.setAttribute('src', '');
+                if (contView) contView.innerHTML = '';
+                kampusCurrentPdfDoc = null;
+            });
         }
 
         // Active wheel listener for continuous viewer

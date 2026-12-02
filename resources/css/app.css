@@ -280,13 +280,36 @@ header#navbar-app,
 .modal.fade,
 .modal-doc-viewer,
 #ppmDocModal,
-#lppmDocModal {
+#lppmDocModal,
+#kampusDocModal {
     z-index: 100050 !important;
 }
 
 .modal-backdrop,
 .modal-backdrop.show {
     z-index: 100040 !important;
+}
+
+/* Dark Glass Override for Bootstrap .btn-outline-light so hover/click never turns solid white with white text */
+main .btn-outline-light,
+.modal .btn-outline-light {
+    background: rgba(6, 36, 22, 0.72) !important;
+    color: #f8fafc !important;
+    border-color: rgba(74, 222, 128, 0.45) !important;
+}
+
+main .btn-outline-light:hover,
+main .btn-outline-light:focus,
+main .btn-outline-light:focus-visible,
+main .btn-outline-light:active,
+.modal .btn-outline-light:hover,
+.modal .btn-outline-light:focus,
+.modal .btn-outline-light:focus-visible,
+.modal .btn-outline-light:active {
+    background: rgba(22, 163, 74, 0.35) !important;
+    color: #ffffff !important;
+    border-color: #4ade80 !important;
+    box-shadow: 0 0 0 3px rgba(74, 222, 128, 0.22) !important;
 }
 
 
