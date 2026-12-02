@@ -80,11 +80,13 @@ class DosenController extends Controller
             $securityLevel = Kategori::where('modul', 'organigram')
                 ->where('is_active', true)
                 ->where(function ($q) {
-                    $q->where('level_organigram', 8)
+                    $q->where('nama', 'like', '%Keamanan%')
                       ->orWhere('nama', 'like', '%Security%')
                       ->orWhere('nama', 'like', '%Satpam%')
-                      ->orWhere('nama', 'like', '%Keamanan%');
+                      ->orWhere('level_organigram', 8);
                 })
+                ->orderByRaw("CASE WHEN slug = 'level-8-keamanan-security' THEN 1 ELSE 0 END")
+                ->orderBy('id')
                 ->value('level_organigram');
 
             return (int) ($securityLevel ?: 8);

@@ -99,17 +99,42 @@ const isDosenPengajar = (d) => {
 // Organigram Levels (Dynamic from Master Kategori with static fallback)
 const organigramLevels = computed(() => {
   if (safeOrganigramLevels.value.length > 0) {
+    const isSecurityLevel = (lvl) => {
+      const text = `${lvl.nama || ''} ${lvl.slug || ''}`.toLowerCase();
+      return Number(lvl.level_organigram) === 8 ||
+             text.includes('keamanan') ||
+             text.includes('security') ||
+             text.includes('satpam');
+    };
+
+    const nonDosenLevels = new Set(
+      safeOrganigramLevels.value
+        .map(l => Number(l.level_organigram))
+        .filter(n => n !== 7)
+    );
+
+    // Pilih satu level tujuan untuk anggota security yang belum terpetakan (mis. masih di level 7/null)
+    // Prioritaskan level keamanan yang sudah memiliki anggota langsung (seperti TIM KEAMANAN), lalu fallback ke level keamanan pertama
+    const securityLevels = safeOrganigramLevels.value.filter(isSecurityLevel);
+    const preferredSecurityLevel =
+      securityLevels.find(lvl => safeDosen.value.some(d => Number(d.level_organigram) === Number(lvl.level_organigram))) ||
+      securityLevels[0] ||
+      null;
+    const preferredSecurityLvlNum = preferredSecurityLevel ? Number(preferredSecurityLevel.level_organigram) : null;
+
     const mapped = safeOrganigramLevels.value.map(lvl => {
       const lvlNum = Number(lvl.level_organigram);
       const cleanTitle = (lvl.nama || '').replace(/^Level\s*\d+\s*-\s*/i, '').trim();
       let items = safeDosen.value.filter(d => {
+        const dLvl = Number(d.level_organigram);
         if (lvlNum === 7) {
-          return Number(d.level_organigram) === 7 && !isSecurityOnly(d);
+          return dLvl === 7 && !isSecurityOnly(d);
         }
-        if (lvlNum === 8) {
-          return Number(d.level_organigram) === 8 || isSecurityOnly(d);
+        if (preferredSecurityLvlNum !== null && lvlNum === preferredSecurityLvlNum) {
+          const isOrphanSecurity = isSecurityOnly(d) && !nonDosenLevels.has(dLvl);
+          return dLvl === lvlNum || isOrphanSecurity;
         }
-        return Number(d.level_organigram) === lvlNum;
+        return dLvl === lvlNum;
       });
 
       // Sort items within level if wadir
@@ -126,19 +151,17 @@ const organigramLevels = computed(() => {
       };
     });
 
-    // Pastikan jika ada data security/satpam namun level 8 belum ada di kategori, tetap tampil terpisah
-    const hasLevel8 = mapped.some(m => m.level === 8);
-    if (!hasLevel8) {
-      const securityItems = safeDosen.value.filter(isSecurityOnly);
-      if (securityItems.length > 0) {
-        mapped.push({
-          level: 8,
-          title: 'Keamanan / Security (Satpam)',
-          subtitle: 'Petugas Keamanan & Ketertiban Lingkungan Kampus',
-          badge: 'Level 8',
-          items: securityItems
-        });
-      }
+    // Pastikan jika ada data security/satpam yang terlepas (belum masuk level manapun), tampilkan sekali di kelompok Tim Keamanan
+    const assignedIds = new Set(mapped.flatMap(m => m.items.map(i => i.id)));
+    const remainingSecurity = safeDosen.value.filter(d => isSecurityOnly(d) && !assignedIds.has(d.id));
+    if (remainingSecurity.length > 0) {
+      mapped.push({
+        level: 8,
+        title: 'Tim Keamanan / Security',
+        subtitle: 'Petugas Keamanan & Ketertiban Lingkungan Kampus',
+        badge: 'Level 8',
+        items: remainingSecurity
+      });
     }
 
     return mapped.filter(lvl => lvl.items.length > 0);

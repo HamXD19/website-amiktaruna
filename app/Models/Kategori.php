@@ -191,11 +191,18 @@ class Kategori extends Model
                 }
             }
 
-            // Pastikan level khusus Keamanan / Security (Satpam) terpisah dari Dosen
-            if (
-                !self::where('modul', 'organigram')->where('level_organigram', 8)->exists()
-                && !self::where('slug', 'level-8-keamanan-security')->exists()
-            ) {
+            // Pastikan level khusus Keamanan / Security (Satpam) terpisah dari Dosen (jika belum ada level keamanan/tim keamanan)
+            $hasSecurityLevel = self::where('modul', 'organigram')
+                ->where(function ($q) {
+                    $q->where('level_organigram', 8)
+                      ->orWhere('slug', 'level-8-keamanan-security')
+                      ->orWhere('nama', 'like', '%Keamanan%')
+                      ->orWhere('nama', 'like', '%Security%')
+                      ->orWhere('nama', 'like', '%Satpam%');
+                })
+                ->exists();
+
+            if (!$hasSecurityLevel) {
                 self::create([
                     'nama' => 'Level 8 - Keamanan / Security (Satpam)',
                     'slug' => 'level-8-keamanan-security',
