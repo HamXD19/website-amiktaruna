@@ -409,6 +409,20 @@
                 padding: 0.75rem 1rem;
             }
         }
+        /* Safeguard: prevent oversized Tailwind pagination SVGs in Bootstrap admin layout */
+        nav[aria-label="Pagination Navigation"] svg,
+        .pagination svg {
+            width: 1rem !important;
+            height: 1rem !important;
+            max-width: 18px !important;
+            max-height: 18px !important;
+            display: inline-block;
+            vertical-align: middle;
+        }
+
+        .pagination {
+            margin-bottom: 0;
+        }
     </style>
 
     @stack('styles')

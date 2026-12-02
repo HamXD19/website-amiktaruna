@@ -525,7 +525,7 @@
                     Menampilkan <strong>{{ $logs->firstItem() }}</strong> - <strong>{{ $logs->lastItem() }}</strong> dari <strong>{{ $logs->total() }}</strong> rekaman
                 </div>
                 <div>
-                    {{ $logs->links() }}
+                    {{ $logs->links('pagination::bootstrap-5') }}
                 </div>
             </div>
         @endif

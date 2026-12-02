@@ -293,7 +293,7 @@
                     Menampilkan {{ $logs->firstItem() }} - {{ $logs->lastItem() }} dari {{ $logs->total() }} entri log
                 </div>
                 <div>
-                    {{ $logs->links() }}
+                    {{ $logs->links('pagination::bootstrap-5') }}
                 </div>
             </div>
         @endif
