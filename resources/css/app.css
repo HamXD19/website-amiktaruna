@@ -290,6 +290,14 @@ header#navbar-app,
     z-index: 100040 !important;
 }
 
+/* Restore Bootstrap .collapse visibility overridden by Tailwind .collapse { visibility: collapse; } */
+.accordion-collapse.collapse,
+.navbar-collapse.collapse,
+.collapse.show,
+.collapsing {
+    visibility: visible !important;
+}
+
 /* Dark Glass Override for Bootstrap .btn-outline-light so hover/click never turns solid white with white text */
 main .btn-outline-light,
 .modal .btn-outline-light {

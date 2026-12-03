@@ -162,12 +162,17 @@
         filter: brightness(0) invert(1);
     }
 
+    .pmb-accordion .accordion-collapse {
+        visibility: visible !important;
+    }
+
     .pmb-accordion .accordion-body {
-        color: #cbd5e1;
+        color: #e2e8f0 !important;
         font-size: 0.9rem;
         line-height: 1.7;
         background: rgba(2, 19, 11, 0.8);
         padding: 20px;
+        visibility: visible !important;
     }
 </style>
 
